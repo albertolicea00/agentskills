@@ -17,6 +17,9 @@ Models that have contributed, with the trailer each uses:
 - Co-authored-by: Gemini 3 <gemini-code-assist@google.com>
 - Co-authored-by: MiMo <noreply@xiaomi.com>
 - Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+- Co-authored-by: DeepSeek V4.1 Flash <noreply@deepseek.com>
+- Co-authored-by: Big Pickle <noreply@opencode.ai>
+- Co-authored-by: NVIDIA Nemotron <noreply@nvidia.com>
 
 Add a row the first time a model contributes. Use the vendor's published trailer identity — never invent an email or a version string.
 
