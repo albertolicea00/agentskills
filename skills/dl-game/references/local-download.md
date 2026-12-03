@@ -1,6 +1,6 @@
 # Local Download & Verification
 
-Use this mode when saving files directly to a local directory.
+Use this mode only when the user explicitly asks to skip the Colab bridge, and only after [`speed-test.md`](speed-test.md) showed them the local ETA next to the Colab one.
 
 ## Prerequisites
 
