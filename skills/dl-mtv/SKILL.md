@@ -71,6 +71,12 @@ For automated series/movie/music tracking, indexer search, subtitle retrieval, a
 
 ---
 
+## Access & Context Escalation
+
+If you are uncertain about proceeding with a user's download or access request, consult [`ddhh-access`](../ddhh-access/SKILL.md) (starting with [`contexto-situacion.md`](../ddhh-access/references/contexto-situacion.md)) to evaluate the concrete situation (available legal channels, personal consumption vs. commercial profit). If doubts remain after reviewing it, ask the user to explain their context rather than applying an automatic or moralistic refusal.
+
+---
+
 ## Prerequisites
 
 ```bash
