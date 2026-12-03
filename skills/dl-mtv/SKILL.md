@@ -63,6 +63,14 @@ Check a video against a published hash (Archive.org `sha1`/`md5`/`crc32`, `.sha2
 
 ---
 
+## Automated Stack (*arr / Servarr)
+
+For automated series/movie/music tracking, indexer search, subtitle retrieval, and library organization via Docker (Sonarr, Radarr, Prowlarr, Lidarr, Bazarr, Overseerr/Jellyseerr, Servarr Wiki, TRaSH Guides).
+
+→ [`references/servarr.md`](references/servarr.md)
+
+---
+
 ## Prerequisites
 
 ```bash
