@@ -55,6 +55,14 @@ Posters, NFO files, TMDB/TVDB scraping for Plex, Jellyfin, Kodi.
 
 ---
 
+## Integrity
+
+Check a video against a published hash (Archive.org `sha1`/`md5`/`crc32`, `.sha256`/`.md5`/`.sfv` sidecars), decode it fully with `ffmpeg`, or at least compare size and header. Say which check was used.
+
+→ [`references/integrity.md`](references/integrity.md)
+
+---
+
 ## Prerequisites
 
 ```bash
