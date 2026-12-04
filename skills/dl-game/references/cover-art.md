@@ -60,9 +60,36 @@ make run-dl-game-art ARGS='"<LIBRARY_ROOT>/GAMES <PLATFORM>" --report "<SCRATCH_
 
 - **API key:** SteamGridDB needs a free key. The user stores it themselves so the agent never sees it: `! mkdir -p ~/.config/steamgriddb && read -s -p "SGDB key: " k && echo "$k" > ~/.config/steamgriddb/key && chmod 600 ~/.config/steamgriddb/key` (or `SGDB_API_KEY` in the environment). Without a key only Switch banners run; start those while waiting for it.
 - **Size thresholds decide what gets replaced:** existing images narrower than `--min-cover-width` / `--min-banner-width` are redownloaded, larger ones are skipped, so reruns resume where the last one stopped. Small GameTDB-style covers (352×570) are what users call "tiny"; 600 px wide is the floor.
-- **Throughput:** about 7–8 games per minute (several API calls per game). Give an ETA from that before starting, run it in the background, and report progress from the log.
+- **Parallelism:** `--workers N` processes N games at once. `--workers 8` ran several thousand games without a single HTTP 429 from SteamGridDB; drop to 4 only if 429s appear. Do not go above 8: when SteamGridDB is slow, more workers only add network errors.
+- **Throughput (measured, `--workers 4`–`8`):** Switch/PS4 2.5–3.5 games/min, Xbox 360 3–7 games/min, original Xbox 2–3 games/min. Older platforms are slower because most lookups miss and each miss costs extra searches. Rates swing ±50 % with SteamGridDB latency (check with `curl -o /dev/null -w '%{time_total}' https://www.steamgriddb.com/`; > 2 s means a slow hour). Give the ETA as a range from these numbers, recompute it from the log at each check, and count processed lines (`grep -cE '^\[[0-9]+/' <log>`) instead of reading the last index — with workers, lines finish out of order.
+- **Expect missing art by platform:** Switch/PS4 ~3 % of images, Xbox 360 ~15 %, original Xbox much more. Report it as a number, not a failure.
 - **Caveat — SteamGridDB grids are community art.** Most are box-style, but some are fan-made or show another edition, and PS4/PS5 lookups match by title, not Title ID. After a run, spot-check a sample per platform and check titles with numbers, subtitles, or remasters; fix wrong ones with `--force` on that folder or a cover map.
-- Games with no art end up in the report CSV; fill them with [`dl-game-covers.sh`](#workflow) cover maps.
+- Games with no art end up in the report CSV; fill them with the gap pass below, then [`dl-game-covers.sh`](#workflow) cover maps.
+
+#### Order of passes per platform
+
+1. **Full run** in the background with a log: `--workers 8 --report "<LOGS_DIR>/art_missing_<platform>.csv" > "<LOGS_DIR>/art_run_<platform>.log" 2>&1`. Keep logs and reports in a persistent per-library logs folder, not in a session scratch directory that disappears.
+2. **Retry pass:** rerun the same command once it ends. It skips every image already ≥ the minimum width, so it only retries `not found` and `error` rows; network errors (`error` in the log) mostly come in bursts and succeed on the retry. The report CSV is rewritten at the end of each run, so read it only after the run prints `Done.`.
+3. **Gap pass** for what is still missing. The report's titles usually miss because of naming, not because no art exists:
+   - **Search another name.** Strip disc/edition noise (`[DVD2]`, `Ultimate`, `GOTY`, `HD`), restore punctuation (`S.T.A.L.K.E.R.`, `SPY×ANYA`, `NieR:Automata`), use the full series name (`CTR: Crash Team Racing - Nitro-Fueled`), and pick the right SteamGridDB game ID by hand when autocomplete returns several.
+   - **Relax the shape, not the quality.** Accept any portrait grid ≥ 600 px wide (not only 600×900/660×930) and any static hero ≥ 1280 px wide.
+   - **Borrow the Switch eShop banner by name** for games that also shipped on Switch (`titledb` `bannerUrl`, matched on the normalized name). It is official 1920×1080 art; it is slightly taller than SteamGridDB heroes (1920×620), which is fine.
+   - In the real run this recovered 40 of 78 missing PS4/Switch images.
+   - These options belong in `dl-game-art.py` as generic flags (alias map CSV `title,sgdb_id_or_search_term`, relaxed sizes, eShop-by-name fallback). If the checkout lacks them, add them via the [PR workflow](agentscripts.md#missing-tooling--pr-workflow) instead of an inline helper.
+4. **What stays missing** is usually one of: PlayStation PlayLink party games, karaoke series with numbered regional editions (e.g. `Let's Sing 8`–`13`), tiny indie or budget titles, and compilation/demo discs. Leave them in the CSV for the user.
+5. **Flag non-games the art pass exposes.** A title like `The Art of <Game>` (digital artbook) or a disc compilation getting no art is often content the library rules exclude; report it for curation and never move it during the art pass.
+6. **Guessed matches** (an ambiguous title such as `<Publisher> Collection` matched to one specific collection) must be listed for the user to confirm.
+
+#### Pausing, resuming, and moving the job to another machine
+
+- **Pause briefly:** `kill -STOP <pid>` / `kill -CONT <pid>`. Long pauses drop open connections; those games end up as `error` and the retry pass fixes them.
+- **Stop and resume:** killing the run loses nothing but the in-flight games and the report CSV (written only at the end). Rerunning the same command resumes because finished images are skipped.
+- **Hand off to an always-on machine** (mini PC, home server) for long platforms:
+  1. Stop the local run first (`kill <pid>`) and confirm with `pgrep -f dl-game-art.py`. Two machines writing the same library at once race on the same files.
+  2. On the new machine: clone or pull `agentscripts`, install Pillow, and have the user store their own SteamGridDB key there (same `read -s` command as above, or `SGDB_API_KEY`). Never copy the key between machines yourself.
+  3. The library must be the same files (shared disk, network share, or synced folder). Check with `ls` that the platform folder name, including its `[size]` suffix, matches.
+  4. Run inside `tmux`/`screen` or `nohup` so it survives the SSH session, with the same `--report` and a log path on that machine.
+  5. Write a handoff note in the library (`<LIBRARY_ROOT>/ART-HANDOFF.md`): platforms done, platform in progress and its last processed count, pending passes (retry, gap pass), the missing-art CSV locations, and open questions for the user. The next agent reads it before starting.
 
 ### Running the batch
 

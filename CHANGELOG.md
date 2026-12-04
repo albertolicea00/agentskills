@@ -20,4 +20,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `dl-game` — high-resolution art runs now use 8 parallel workers with measured per-platform throughput and missing-art rates, run a retry pass and a gap pass (alternate names, relaxed sizes, Switch eShop banners for multiplatform games), flag non-games and guessed matches for the user, and explain how to pause, resume, or hand a long run off to an always-on machine with a handoff note.
 - `dl-game` and `dl-mtv` — evaluate the user's concrete access context through the `ddhh-access` skill before refusing a download or access request, and ask for clarification instead of applying an automatic refusal when doubts remain.
