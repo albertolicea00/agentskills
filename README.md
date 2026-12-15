@@ -45,6 +45,7 @@ npx skills add albertolicea00/agentskills -l
 
 | Skill | What it does | Install |
 | --- | --- | --- |
+| 🌍 [`antibot-bypass`](skills/antibot-bypass/) | Read pages blocked by bot checks (403, JS challenges, WAFs) by reusing a session the user passed by hand — browser cookies, an isolated Playwright profile, or browser control as a last resort. Never solves captchas or fakes human behavior. | `npx skills add albertolicea00/agentskills --skill antibot-bypass -g` |
 | 📁 [`Apple Design`](skills/apple-design/) | Apple HIG reference — app icon sizes, accessibility, typography, color, layout, and Liquid Glass navigation for all Apple platforms. | `npx skills add albertolicea00/agentskills --skill apple-design` |
 | 🌍 [`CommitAll`](skills/commit-all/) | Groups the working tree into semantic commits. Never pushes unless you ask. | `npx skills add albertolicea00/agentskills --skill commit-all -g` |
 | 📁 [`Timesheet Description Generator`](skills/timesheet-description-generator/) | Turns git commits into tab‑delimited timesheet entries, ready to paste. | `npx skills add albertolicea00/agentskills --skill timesheet-description-generator` |
