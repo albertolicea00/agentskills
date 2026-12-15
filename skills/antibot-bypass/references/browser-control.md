@@ -15,7 +15,7 @@ The agent drives the user's own visible browser with computer use or a browser-a
 3. Extract the requested fields into JSON as you go. Do not paste page text into the conversation.
 4. Move to the next URL by navigation, not by clicking through the site's menus, unless the data sits behind a click.
 5. Wait 3–10 seconds between page loads.
-6. If a challenge or CAPTCHA appears, stop and hand the window back. Resume after the user confirms.
+6. If a challenge or CAPTCHA appears, stop and hand the window back. Keep the rows already extracted, resume at the first pending URL after the user confirms, and do not restart the batch.
 
 ## Do not
 
@@ -23,6 +23,10 @@ The agent drives the user's own visible browser with computer use or a browser-a
 - Click through challenge widgets, tick "I am not a robot", or submit CAPTCHA answers.
 - Read or export cookies from the session. The window stays the user's.
 - Keep going after two block pages in a row (Rule 9 in `SKILL.md`).
+
+## When to switch back
+
+If the check asks the user to pass more than once for the same site in one session, this method is paying token cost for a problem [Method 2](playwright.md) solves with a single pass: stop, set the profile up, and let the headed-to-headless script carry the rest of the batch.
 
 ## Record
 

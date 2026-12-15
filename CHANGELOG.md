@@ -21,5 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `antibot-bypass` — tries the routes that never hit the block before any method (official API, JSON twin of the page, sitemaps and feeds, site exports, browser-saved pages, asking the owner) and stops there when one answers. The manual pass is now the only human step: the session is preflighted before a batch, the cookies method watches the jar and resumes the same run once the user passes, and the Playwright method runs headless first, opening a visible window only when the site rejects the profile and closing it by itself. An interrupted batch keeps the rows already extracted and resumes at the first pending URL instead of restarting.
 - `dl-game` — high-resolution art runs now use 8 parallel workers with measured per-platform throughput and missing-art rates, run a retry pass and a gap pass (alternate names, relaxed sizes, Switch eShop banners for multiplatform games), flag non-games and guessed matches for the user, and explain how to pause, resume, or hand a long run off to an always-on machine with a handoff note.
 - `dl-game` and `dl-mtv` — evaluate the user's concrete access context through the `ddhh-access` skill before refusing a download or access request, and ask for clarification instead of applying an automatic refusal when doubts remain.
